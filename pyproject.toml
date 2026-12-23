@@ -1,0 +1,51 @@
+[project]
+name = "majorana-optimization"
+version = "1.0.0"
+description = "Code that generates the data of the paper 'Combinatorial optimization with Majorana fermions'."
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy==2.5.1",
+    "scipy==1.18.0",
+    "networkx==3.6.1",
+    "stim==1.16.0",
+    "pennylane==0.45.0",
+    "pennylane-lightning==0.45.0",
+    "matchcake",
+    "torchpfaffian",
+    "torch==2.13.0",
+    "click>=8.1",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+majorana-optimization = "majorana_optimization.run:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5,<9",
+]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+matchcake = { git = "https://github.com/MatchCake/MatchCake", rev = "89d6cb0a15ff9caf02a78121b6098d1c36c5fd63" }
+torchpfaffian = { git = "https://github.com/MatchCake/TorchPfaffian", rev = "63b2b8564707dfe7586647aa1fe2c79ff9c77230" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.setuptools.packages.find]
+include = ["majorana_optimization*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

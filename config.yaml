@@ -1,0 +1,122 @@
+# The experiments of the paper "Combinatorial optimization with Majorana fermions", at the sizes of the paper.
+#
+#   chord_sweep             gammaQAOA against QAOA on cycles with a controlled number of chords (N = 18)
+#   sampling_vs_rounding    hyperplane rounding against sampling of the state
+#   maxcut_gamma_qaoa       QAOA, gammaQAOA, gammaMF and GW on sparse and dense graphs up to N = 100
+#   maxcut_gamma_mf         gammaMF, ADAPT-Clifford and GW on sparse and dense graphs up to N = 100000
+#   gamma_mf_filling_sweep  gammaMF as a function of the number of fermions k
+#
+# Graphs: "dense" is the complete graph, "sparse" the random 3-regular graph (in maxcut_gamma_mf, a method without
+# a "graph" key runs on the complete graph), "chordal_cycle" a cycle with n_chords random chords.
+experiments:
+  chord_sweep:
+    n_nodes: [18]
+    n_chords: [0, 1, 2, 3, 4, 6, 8, 10, 14, 20, 27, 36, 48, 64, 85, 110, 135]
+    n_layers: [4, 8]
+    seeds: {start: 0, stop: 10}
+    n_iterations: 300
+    optimizer: Adam
+    learning_rate: 0.05
+    early_stopping_patience: 10
+    early_stopping_epsilon: 1.0e-05
+    chi_thresholds: [1, 512, 1024]
+    prune_tol: 0.0
+    n_round_hyperplanes: 256
+    readout: rounding
+    qaoa_readouts: [sampling, rounding]
+    reoptimized_methods: [gammaQAOA-truncation, gammaQAOA-fSWAP]
+    transfer_methods: [gammaQAOA-fSWAP]
+    transfer_chi_thresholds: [1, 1024]
+    reoptimized_chi_thresholds: [1]
+  sampling_vs_rounding:
+    graphs: [sparse, dense]
+    n_nodes: [14, 18]
+    seeds: {start: 0, stop: 20}
+    n_layers: 8
+    chi_threshold: 1
+    n_iterations: 300
+    optimizer: Adam
+    learning_rate: 0.05
+    early_stopping_patience: 10
+    early_stopping_epsilon: 1.0e-05
+    n_shots: 10000000
+    n_round_hyperplanes: 10000000
+    prune_tol: 0.0
+    rounding_checkpoints: default
+    sampling_checkpoints: default
+  maxcut_gamma_qaoa:
+    graphs: [sparse, dense]
+    n_nodes: [4, 8, 12, 16, 20, 28, 36, 48, 64, 80, 100]
+    seeds: {start: 0, stop: 10}
+    n_layers: 8
+    n_iterations: 300
+    optimizer: Adam
+    learning_rate: 0.05
+    readout: rounding
+    n_roundings: 10000000
+    rounding_checkpoints: default
+    chi_threshold: 1
+    methods:
+    - name: QAOA
+    - name: gammaQAOA-truncation
+    - name: gammaQAOA-truncation
+      chi_threshold: 1024
+      max_nodes: 20
+      transfer_to_qaoa: true
+    - name: gammaQAOA-fSWAP
+    - name: gammaMF
+      n_iterations: 5000
+      n_restarts: 3
+    - name: GW
+      max_sweeps: 5000
+  maxcut_gamma_mf:
+    n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 40000, 100000]
+    seeds: {start: 0, stop: 10}
+    rounding_checkpoints: default
+    methods:
+    - name: gammaMF
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 40000]
+      n_iterations: 5000
+      n_restarts: 3
+      n_round_hyperplanes: 10000000
+    - name: gammaMF
+      n_nodes: [100000]
+      n_iterations: 5000
+      n_restarts: 1
+      n_round_hyperplanes: 10000000
+    - name: GW
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 40000, 100000]
+      n_roundings: 10000000
+      max_sweeps: 5000
+    - name: ADAPT-Clifford
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 40000, 100000]
+    - name: gammaMF
+      graph: sparse
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768]
+      n_iterations: 5000
+      n_restarts: 3
+      n_round_hyperplanes: 10000000
+    - name: gammaMF
+      graph: sparse
+      n_nodes: [100000]
+      n_iterations: 5000
+      n_restarts: 1
+      n_round_hyperplanes: 10000000
+    - name: GW
+      graph: sparse
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 100000]
+      n_roundings: 10000000
+      max_sweeps: 5000
+    - name: ADAPT-Clifford
+      graph: sparse
+      n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 7000, 10000, 16384, 32768, 100000]
+  gamma_mf_filling_sweep:
+    graphs: [dense, sparse]
+    n_nodes: [4, 8, 16, 32, 64, 128, 256, 512, 1024]
+    seeds: {start: 0, stop: 10}
+    filling_ratio_points: 50
+    max_filling_ratio: 0.5
+    n_iterations: 5000
+    n_restarts: 3
+    n_round_hyperplanes: 10000000
+    rounding_checkpoints: default
